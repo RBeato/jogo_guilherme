@@ -210,8 +210,24 @@ function ps(p, nome) {
 }
 
 // Um PlayStyle entrou em ação: mostra o emblema por cima do jogador (dourado se for PlayStyle+)
+// Quanto tempo dura o movimento de cada PlayStyle (o boneco faz a habilidade enquanto dura)
+const DURACAO_ACAO = {
+  'Acrobático': 0.75, 'Cabeceamento Potente': 0.6, 'Cabeceamento Preciso': 0.55, 'Fortaleza Aérea': 0.6,
+  'Corta Cruzamentos': 0.6, 'Lançamento Longo': 0.7, 'Lançamento Longo GR': 0.6, 'Marcação': 0.8,
+  'Sai aos Pés': 0.8, 'Rápido': 0.9, 'Arranque Rápido': 0.6, 'Habilidoso': 0.5, 'Técnico': 0.5,
+  'Muralha': 0.6, 'Intimidador': 0.6, 'Resistente à Pressão': 0.6, 'Incansável': 0.6,
+};
+// Põe o jogador a fazer o movimento do PlayStyle (sem repetir enquanto o mesmo ainda está a decorrer)
+function acaoPS(p, nome) {
+  if (p.acao && p.acao.nome === nome && p.acao.t > 0) return;
+  const total = DURACAO_ACAO[nome] || 0.45;
+  p.acao = { nome, t: total, total };
+}
+
 function psAtivo(p, nome) {
-  if (!p || !nome || !ps(p, nome) || p.psCd > 0) return;
+  if (!p || !nome || !ps(p, nome)) return;
+  acaoPS(p, nome);
+  if (p.psCd > 0) return;
   p.psCd = 2.5;
   popups.push({ p, ps: nome, plus: ps(p, nome) === 2, t: 1.6 });
 }
@@ -334,6 +350,7 @@ function kick(p, angle, speed, lift = 0) {
   ball.vz = lift;
   ball.curva = 0;
   ball.dip = 0;
+  ball.rastro = null;
   ball.atirador = p;
   ball.chapeu = false;
   ball.gamechanger = 0;
@@ -534,12 +551,12 @@ function shoot(p, power) {
   ball.colocado = colocado;
   ball.gamechanger = ps(p, 'Gamechanger');
   if (ball.gamechanger) ball.curva += (Math.random() - 0.5) * 300;   // efeito especial, imprevisível
-  if (potentePS && power > 0.5) psAtivo(p, 'Remate Potente');
-  else if (finesse && colocado) psAtivo(p, 'Remate Colocado');
-  else if (trivela && colocado) psAtivo(p, 'Trivela');
+  if (potentePS && power > 0.5) { psAtivo(p, 'Remate Potente'); ball.rastro = 'fogo'; }
+  else if (finesse && colocado) { psAtivo(p, 'Remate Colocado'); ball.rastro = 'curva'; }
+  else if (trivela && colocado) { psAtivo(p, 'Trivela'); ball.rastro = 'curva'; }
   else if (rasteiro) psAtivo(p, 'Remate Rasteiro');
   else if (flair) psAtivo(p, 'Flair');
-  else if (ball.gamechanger) psAtivo(p, 'Gamechanger');
+  else if (ball.gamechanger) { psAtivo(p, 'Gamechanger'); ball.rastro = 'curva'; }
   Narrador.remate(p.chamado);
 }
 
@@ -627,6 +644,7 @@ function chutoLongo(p) {
   const d = Math.hypot(tx - ball.x, ty - ball.y);
   const T = 1.4;
   kick(p, Math.atan2(ty - ball.y, tx - ball.x), (d / T) * 1.08, (GRAVIDADE * T) / 2);
+  psAtivo(p, 'Lançamento Longo GR');
 }
 
 function switchPlayer(team) {
@@ -710,6 +728,7 @@ function updateGoalkeeper(p, dt) {
   let tx, ty;
   if (ballNear && Math.abs(ball.y - H / 2) < 140) {
     tx = ball.x; ty = ball.y;          // sai da baliza para apanhar a bola
+    if (Math.abs(ball.x - goalX) > 120) psAtivo(p, 'Sai aos Pés');
   } else {
     tx = goalX + dir * 22;
     ty = clamp(H / 2 + (ball.y - H / 2) * 0.4, H / 2 - GOAL_W / 2 + 12, H / 2 + GOAL_W / 2 - 12);
@@ -814,6 +833,9 @@ function updateHuman(p, t, dt) {
   if (down.has(`Pad${t}Sprint`)) speed *= 1.1;      // ZR: sprint (só no comando)
   speed *= 1 + 0.03 * ps(p, 'Rápido');
   if (p.stun > 0 && !ps(p, 'Incansável')) speed *= 0.6;
+  else if (p.stun > 0) psAtivo(p, 'Incansável');
+  if (len && ball.owner === p && angDiff(p.facing, Math.atan2(dy, dx)) > 1.6) psAtivo(p, 'Técnico');
+  if (len && Math.hypot(p.vx, p.vy) < 40) psAtivo(p, 'Arranque Rápido');
   if (len) {
     p.mira = Math.atan2(dy, dx);
     // Vira-se aos poucos (com bola vira mais devagar), como um jogador a sério
@@ -939,6 +961,7 @@ function desequilibrar(p, raio, extra) {
     let chance = 0.3 + atr(p, 'dri') / 100 * 0.5 + 0.12 * ps(p, 'Habilidoso') + extra;
     chance *= 1 - 0.25 * ps(q, 'Marcação');
     if (Math.random() < chance) { q.stun = 0.9; q.tentativa = 0.9; enganou = true; }
+    else psAtivo(q, 'Marcação');
   }
   return enganou;
 }
@@ -1769,6 +1792,7 @@ function update(dt) {
   for (const p of players) {
     p.cooldown = Math.max(0, p.cooldown - dt);
     p.pontape = Math.max(0, (p.pontape || 0) - dt);
+    if (p.acao) { p.acao.t -= dt; if (p.acao.t <= 0) p.acao = null; }
     p.stun = Math.max(0, p.stun - dt);
     p.perdeuBola = Math.max(0, p.perdeuBola - dt);
     p.cabeceou = Math.max(0, p.cabeceou - dt);
@@ -1839,10 +1863,10 @@ function updateArbitros(dt) {
 function gravar(dt) {
   GRAVACAO.push({
     dt,
-    bola: { x: ball.x, y: ball.y, z: ball.z, vx: ball.vx, vy: ball.vy },
+    bola: { x: ball.x, y: ball.y, z: ball.z, vx: ball.vx, vy: ball.vy, rastro: ball.owner ? null : ball.rastro },
     jogadores: players.map(p => ({
       ref: p, x: p.x, y: p.y, facing: p.facing, vx: p.vx, vy: p.vy, slide: p.slide, chao: p.chao,
-      cooldown: p.cooldown, pontape: p.pontape, mergulho: p.mergulho, mergulhoDir: p.mergulhoDir, team: p.team, cabeceou: p.cabeceou,
+      cooldown: p.cooldown, pontape: p.pontape, acao: p.acao ? { ...p.acao } : null, mergulho: p.mergulho, mergulhoDir: p.mergulhoDir, team: p.team, cabeceou: p.cabeceou,
       finta: p.finta, fintaLado: p.fintaLado, fintaTipo: p.fintaTipo,
     })),
     arbitros: arbitros.map(a => ({ ...a, ref: a })),

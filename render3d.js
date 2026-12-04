@@ -1250,6 +1250,145 @@ const Render = (() => {
     }
   }
 
+  // ---------- Movimento de cada PlayStyle (quando entra em ação) ----------
+  // k vai de 0 a 1 durante a ação; s sobe e desce (0 → 1 → 0)
+  function animarHabilidade(m, acao) {
+    if (!acao || !(acao.t > 0)) return;
+    const k = 1 - acao.t / acao.total, s = Math.sin(k * Math.PI);
+    const L = [1, -1];
+    const ambos = (f) => { for (let i = 0; i < 2; i++) f(i); };
+    switch (acao.nome) {
+      case 'Acrobático':            // pontapé de bicicleta: deita-se para trás no ar e a perna passa por cima
+        m.corpo.rotation.z = 1.5 * s; m.corpo.position.y = 8 * s;
+        m.ancas[1].rotation.z = 2.8 * s; m.joelhos[1].rotation.z = -0.2;
+        m.ancas[0].rotation.z = 0.9 * s; m.joelhos[0].rotation.z = -0.9 * s;
+        ambos(i => m.ombros[i].rotation.set(L[i] * 1.1 * s, 0, 0.4));
+        break;
+      case 'Cabeceamento Potente':  // salta muito alto e bate com a cabeça para a frente
+      case 'Cabeceamento Preciso':
+      case 'Fortaleza Aérea': {
+        const alto = acao.nome === 'Cabeceamento Preciso' ? 5 : 8;
+        m.corpo.position.y = alto * s;
+        m.corpo.rotation.z = 0.35 * Math.cos(k * Math.PI) * s;
+        ambos(i => { m.joelhos[i].rotation.z = -1.0 * s; m.ancas[i].rotation.z = 0.5 * s; m.ombros[i].rotation.set(L[i] * 0.6, 0, 1.2 * s); });
+        break;
+      }
+      case 'Corta Cruzamentos':     // o guarda-redes salta com os dois braços esticados
+        m.corpo.position.y = 9 * s;
+        ambos(i => { m.ombros[i].rotation.set(L[i] * 0.15, 0, Math.PI * 0.95 * s); m.cotovelos[i].rotation.z = 0.05; m.joelhos[i].rotation.z = -0.7 * s; });
+        break;
+      case 'Remate Potente':        // remate com toda a força: perna lá atrás e seguimento enorme
+        m.ancas[1].rotation.z = -1.0 + 3.0 * k; m.joelhos[1].rotation.z = -1.3 * (1 - k);
+        m.corpo.rotation.z = -0.3 * s;
+        ambos(i => m.ombros[i].rotation.set(L[i] * 1.3 * s, 0, 0.3));
+        break;
+      case 'Remate Colocado':       // remate com o lado do pé
+        m.ancas[1].rotation.set(-L[1] * 0.5 * s, 0, 1.3 * s); m.corpo.rotation.y = 0.3 * s;
+        m.ombros[0].rotation.set(L[0] * 1.0 * s, 0, 0.2);
+        break;
+      case 'Trivela':               // com a parte de fora do pé
+        m.ancas[1].rotation.set(L[1] * 0.7 * s, 0, 1.3 * s); m.corpo.rotation.y = -0.4 * s;
+        break;
+      case 'Gamechanger':           // rabona: a perna passa por trás da outra
+        m.ancas[1].rotation.set(-L[1] * 0.9 * s, 0, 1.0 * s); m.corpo.rotation.x = 0.25 * s; m.corpo.rotation.y = 0.3 * s;
+        break;
+      case 'Chapéu':                // a picar a bola: inclina-se para trás
+        m.ancas[1].rotation.z = 0.9 * s; m.corpo.rotation.z = 0.3 * s;
+        break;
+      case 'Remate Rasteiro':       // joelho por cima da bola para ela ir rasteira
+        m.corpo.rotation.z = -0.35 * s; m.ancas[1].rotation.z = 1.0 * s; m.joelhos[1].rotation.z = -0.6 * s;
+        break;
+      case 'Flair':                 // passe de calcanhar
+      case 'Inventivo':
+        m.ancas[1].rotation.z = -1.1 * s; m.joelhos[1].rotation.z = -1.4 * s; m.corpo.rotation.z = -0.15 * s;
+        break;
+      case 'Passe Incisivo': case 'Passe Tenso': case 'Tiki-Taka': case 'Jogo de Pés':
+        m.ancas[1].rotation.z = -0.4 + 1.5 * k; ambos(i => m.ombros[i].rotation.set(L[i] * 0.6 * s, 0, 0.2));
+        break;
+      case 'Passe Longo': case 'Cruzamento Tenso':   // pontapé grande, a inclinar-se para trás
+        m.ancas[1].rotation.z = -0.8 + 2.4 * k; m.corpo.rotation.z = 0.25 * s;
+        m.ombros[0].rotation.set(L[0] * 1.3 * s, 0, 0.3);
+        break;
+      case 'Lançamento Longo':      // lançamento lateral: bola por cima da cabeça, costas arqueadas
+        ambos(i => { m.ombros[i].rotation.set(L[i] * 0.1, 0, Math.PI * 0.95 - 1.3 * k); m.cotovelos[i].rotation.z = 1.4 * (1 - k); });
+        m.corpo.rotation.z = 0.35 * (1 - k) - 0.2 * k;
+        break;
+      case 'Lançamento Longo GR':   // o guarda-redes atira a bola com o braço por cima
+        m.ombros[1].rotation.set(0, 0, Math.PI * 0.9 - 2.2 * k); m.cotovelos[1].rotation.z = 0.1;
+        m.corpo.rotation.z = 0.2 - 0.45 * k;
+        break;
+      case 'Defletor':              // soco para afastar a bola
+        m.ombros[1].rotation.set(0, 0, Math.PI * 0.8 * s); m.cotovelos[1].rotation.z = 0;
+        break;
+      case 'Reflexos': case 'Alcance':   // mão rápida / braços bem esticados
+        ambos(i => { m.ombros[i].rotation.set(L[i] * 0.3, 0, Math.PI * 0.9 * s); m.cotovelos[i].rotation.z = 0; });
+        break;
+      case 'Intercetor':            // estica a perna para cortar o passe
+        m.ancas[0].rotation.set(L[0] * 1.0 * s, 0, 0.4 * s); m.corpo.rotation.x = -L[0] * 0.25 * s;
+        break;
+      case 'Bloqueio':              // abre as pernas e estica uma para bloquear, braços atrás
+        m.ancas[1].rotation.set(L[1] * 1.1 * s, 0, 0.6 * s); m.corpo.position.y = -1.5 * s;
+        ambos(i => m.ombros[i].rotation.set(L[i] * 0.2, 0, -0.7 * s));
+        break;
+      case 'Marcação':              // jockey: agachado, de lado, a acompanhar
+        m.corpo.position.y = -2.5 * s; m.corpo.rotation.z = -0.2 * s;
+        ambos(i => { m.joelhos[i].rotation.z = -1.0 * s; m.ancas[i].rotation.z = 0.6 * s; m.ombros[i].rotation.set(L[i] * 0.7 * s, 0, 0.3); });
+        break;
+      case 'Antecipação':           // estica o pé à frente para roubar a bola
+        m.ancas[1].rotation.z = 1.3 * s; m.corpo.rotation.z = -0.3 * s;
+        break;
+      case 'Muralha': case 'Intimidador': case 'Resistente à Pressão':   // ombro à frente, braço a segurar o adversário
+        m.corpo.rotation.x = L[0] * 0.35 * s;
+        m.ombros[0].rotation.set(L[0] * 1.3 * s, 0, 0.5 * s); m.cotovelos[0].rotation.z = 0.3;
+        break;
+      case 'Sai aos Pés':           // o guarda-redes sai disparado
+      case 'Rápido': case 'Arranque Rápido': case 'Incansável':
+        m.corpo.rotation.z += -0.3 * s;
+        ambos(i => { m.ombros[i].rotation.z *= 1.6; m.cotovelos[i].rotation.z = 1.6; });
+        break;
+      case 'Primeiro Toque':        // amortece a bola com o pé
+        m.ancas[1].rotation.z = 0.7 * s; m.joelhos[1].rotation.z = -0.8 * s; m.corpo.position.y = -1 * s;
+        break;
+      case 'Técnico':               // finta de corpo rápida
+        m.corpo.rotation.y = 0.5 * Math.sin(k * Math.PI * 2);
+        break;
+      case 'Habilidoso':            // dá uma volta com a bola
+        m.corpo.rotation.y = Math.PI * 2 * k;
+        break;
+      case 'Bola Parada':           // braços abertos a equilibrar
+        ambos(i => m.ombros[i].rotation.set(L[i] * 1.0 * s, 0, 0.2));
+        break;
+    }
+  }
+
+  // ---------- Rasto da bola nos remates especiais (fogo no Power Shot, branco nos remates em curva) ----------
+  const N_RASTO = 22;
+  const rastoMalha = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6),
+    new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }), N_RASTO);
+  rastoMalha.frustumCulled = false;
+  rastoMalha.count = 0;
+  scene.add(rastoMalha);
+  const rastoPontos = [];
+  const mRasto = new THREE.Matrix4(), corRasto = new THREE.Color();
+  function atualizarRasto(b) {
+    const ativo = b.rastro && Math.hypot(b.vx || 0, b.vy || 0) > 120 && !(b === ball && ball.owner);
+    if (ativo) rastoPontos.unshift([X(b.x), b.z + RB, Z(b.y)]);
+    else rastoPontos.pop();
+    if (rastoPontos.length > N_RASTO) rastoPontos.length = N_RASTO;
+    const fogo = b.rastro === 'fogo';
+    rastoPontos.forEach(([x, y, z], i) => {
+      const f = 1 - i / N_RASTO;
+      const tam = RB * (0.4 + f) * (fogo ? 1.5 : 0.8);
+      mRasto.makeScale(tam, tam, tam).setPosition(x, y, z);
+      rastoMalha.setMatrixAt(i, mRasto);
+      corRasto.set(fogo ? (i < 6 ? '#ffe08a' : i < 13 ? '#ff8a1c' : '#c2260a') : '#e8f4ff').multiplyScalar(f);
+      rastoMalha.setColorAt(i, corRasto);
+    });
+    rastoMalha.count = rastoPontos.length;
+    rastoMalha.instanceMatrix.needsUpdate = true;
+    if (rastoMalha.instanceColor) rastoMalha.instanceColor.needsUpdate = true;
+  }
+
   // Animação de cada finta
   function rodarFinta(m, d) {
     if (!(d.finta > 0)) return;
@@ -1348,6 +1487,7 @@ const Render = (() => {
       animarBoneco(m, d, dt, pose, Math.atan2(b.y - d.y, b.x - d.x));
       if (celebra && festejo.t >= 0.9) celebrar(m, festejo.tipo, festejo.t);
       rodarFinta(m, d);
+      if (!celebra) animarHabilidade(m, d.acao);
       sincronizarReal(m);
     }
     for (const d of v.arbitros) {
@@ -1499,6 +1639,7 @@ const Render = (() => {
 
   function atualizarBola(b, dt) {
     bola.position.set(X(b.x), b.z + RB, Z(b.y));
+    atualizarRasto(b);
     const v = Math.hypot(b.vx, b.vy);
     if (v > 1) {
       eixo.set(b.vy, 0, -b.vx).normalize();
