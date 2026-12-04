@@ -86,26 +86,34 @@ const Hud = (() => {
     // Peças para os desenhos: bola de futebol, baliza com rede, setas, jogadores, luvas e botas
     const escuro = plus ? '#f5c20f' : '#f0f0f0';   // cor dos pormenores claros (a cor do fundo)
     const L = (w) => { ctx.lineWidth = w; };
+    // Bola de futebol como nos ícones do FC: clara, com contorno e pentágonos pretos
     const bola = (x, y, r) => {
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      // pentágono no meio e gomos à volta, como uma bola a sério
-      ctx.save(); ctx.fillStyle = escuro; ctx.shadowBlur = 0;
-      ctx.beginPath();
+      ctx.save(); ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = escuro; ctx.fill();
+      ctx.clip();
+      ctx.fillStyle = '#111111';
+      const pent = (px, py, pr, rot) => {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) { const a = rot + i * Math.PI * 2 / 5; ctx.lineTo(px + Math.cos(a) * pr, py + Math.sin(a) * pr); }
+        ctx.closePath(); ctx.fill();
+      };
+      pent(x, y, r * 0.38, -Math.PI / 2);
       for (let i = 0; i < 5; i++) {
-        const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
-        ctx.lineTo(x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4);
+        const a = -Math.PI / 2 + Math.PI / 5 + i * Math.PI * 2 / 5;
+        pent(x + Math.cos(a) * r * 1.02, y + Math.sin(a) * r * 1.02, r * 0.36, a);
       }
-      ctx.closePath(); ctx.fill();
-      // costuras: do pentágono até à borda
-      ctx.strokeStyle = escuro; ctx.lineWidth = Math.max(0.6, r * 0.13);
+      ctx.strokeStyle = '#111111'; ctx.lineWidth = Math.max(0.6, r * 0.09);
       ctx.beginPath();
       for (let i = 0; i < 5; i++) {
         const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
-        ctx.moveTo(x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4);
-        ctx.lineTo(x + Math.cos(a) * r * 0.92, y + Math.sin(a) * r * 0.92);
+        ctx.moveTo(x + Math.cos(a) * r * 0.38, y + Math.sin(a) * r * 0.38);
+        ctx.lineTo(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72);
       }
       ctx.stroke();
       ctx.restore();
+      ctx.save(); ctx.strokeStyle = '#111111'; ctx.lineWidth = Math.max(0.8, r * 0.16);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     };
     const baliza = (x0, y0, x1, y1) => {
       ctx.save();
@@ -184,8 +192,11 @@ const Hud = (() => {
         ctx.beginPath();
         for (const [x0, y0, x1, y1] of [[0, -14, 0, -8], [0, 8, 0, 14], [-14, 0, -8, 0], [8, 0, 14, 0]]) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }
         ctx.stroke(); break;
-      case 'Remate Potente':    // Power Shot: bola com rasto de velocidade a entrar na baliza
-        baliza(5, -8, 14, 8); bola(0, 1, 5); velocidade(-6, 1, 3, 8); break;
+      case 'Remate Potente':    // Power Shot: bola com rasto curvo de velocidade
+        bola(5, 1, 7.5);
+        L(2.6);
+        for (const [r0, a0, a1] of [[11, 2.3, 3.6], [15, 2.4, 3.4], [7.5, 2.6, 3.4]]) { ctx.beginPath(); ctx.arc(5, 1, r0, a0, a1); ctx.stroke(); }
+        break;
       case 'Remate Rasteiro':   // Low Driven Shot: bola rente à relva até ao fundo da baliza
         baliza(3, -7, 14, 9); L(1.6); ctx.beginPath(); ctx.moveTo(-14, 9.5); ctx.lineTo(14, 9.5); ctx.stroke();
         bola(-9, 5.5, 3.6); seta([-5, 6, 10, 6]); break;
@@ -319,12 +330,14 @@ const Hud = (() => {
         // torre de castelo com a bola no ar por cima
         ctx.fillRect(-6, -1, 12, 13); for (const tx of [-6, -1.5, 3]) ctx.fillRect(tx, -5, 3, 4);
         bola(0, -11, 3.4); seta([0, -1.5, 0, -6], false, false); break;
-      case 'Muralha':           // Bruiser: escudo com uma bola
-        ctx.moveTo(0, -13); ctx.lineTo(11, -8); ctx.lineTo(9, 5); ctx.lineTo(0, 13);
-        ctx.lineTo(-9, 5); ctx.lineTo(-11, -8); ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.fillStyle = escuro; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(0, -1, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        bola(0, -1, 3.8); break;
-      // ----- Bola no pé / físico -----
+      case 'Muralha':           // Bruiser: escudo com uma seta curva a empurrar
+        ctx.moveTo(-11, -12); ctx.lineTo(5, -12); ctx.lineTo(5, 2); ctx.quadraticCurveTo(4, 10, -3, 13);
+        ctx.quadraticCurveTo(-11, 10, -11, 2); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.strokeStyle = escuro; ctx.lineWidth = 2.6; ctx.beginPath();
+        ctx.moveTo(-6, 6); ctx.lineTo(-6, -3); ctx.quadraticCurveTo(-6, -6, -2, -6); ctx.lineTo(9, -6); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(8, -11); ctx.lineTo(8, -1); ctx.closePath(); ctx.fill();
+        L(2.6); ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(9, -6); ctx.stroke();
+        break;
       case 'Técnico':           // Technical: bola com setas a rodar à volta (drible apertado)
         bola(0, 0, 5); seta([-9, 4, -11, -9, 1, -10]); seta([9, -4, 11, 9, -1, 10]); break;
       case 'Rápido':            // Rapid: foguetão
