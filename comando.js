@@ -19,6 +19,7 @@
 const Comando = (() => {
   const memoria = [{}, {}];      // que "teclas" cada comando está a carregar
   const fintaPedida = [null, null];   // finta pedida com o analógico direito
+  const eixos = [null, null];         // direção exata do analógico esquerdo (360°), ou null se estiver parado
   let estadoAntes = null;
   let aviso = null;              // { texto, t } — mensagem quando se liga um comando
   let nomes = [];
@@ -55,6 +56,9 @@ const Comando = (() => {
       const k = TECLAS[i];
       const b = n => !!(gp.buttons[n] && (gp.buttons[n].pressed || gp.buttons[n].value > 0.5));
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+      // Analógico: guarda a direção exata para o jogador andar em qualquer direção, não só em 8
+      const forca = Math.hypot(ax, ay);
+      eixos[i] = !noMenu && forca > 0.3 ? { x: ax / forca, y: ay / forca } : null;
       const esq = b(14) || ax < -0.45, dir = b(15) || ax > 0.45;
       const cima = b(12) || ay < -0.45, baixo = b(13) || ay > 0.45;
 
@@ -119,8 +123,11 @@ const Comando = (() => {
   // O jogo vai buscar a finta pedida (e esquece-a)
   function finta(t) { const f = fintaPedida[t]; fintaPedida[t] = null; return f; }
 
+  // Direção do analógico esquerdo do jogador t (para andar em qualquer direção), ou null
+  function analogico(t) { return eixos[t]; }
+
   return {
-    ler, vibrar, finta,
+    ler, vibrar, finta, analogico,
     get aviso() { return aviso; },
     get ligados() { return nomes.length; },
   };

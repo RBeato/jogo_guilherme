@@ -771,6 +771,9 @@ function updateHuman(p, t, dt) {
   if (down.has(k.right)) dx += 1;
   if (down.has(k.up)) dy -= 1;
   if (down.has(k.down)) dy += 1;
+  // Com o comando, o analógico dá a direção exata (360°), não só as 8 das teclas
+  const analogico = typeof Comando !== 'undefined' && Comando.analogico ? Comando.analogico(t) : null;
+  if (analogico) { dx = analogico.x; dy = analogico.y; }
   const len = Math.hypot(dx, dy);
 
   // Quem marca a bola parada não anda: só escolhe a direção
@@ -839,7 +842,7 @@ function updateHuman(p, t, dt) {
   if (len) {
     p.mira = Math.atan2(dy, dx);
     // Vira-se aos poucos (com bola vira mais devagar), como um jogador a sério
-    p.facing = rodarPara(p.facing, p.mira, (ball.owner === p ? 9 * (0.75 + atr(p, 'dri') / 100 * 0.35) * (1 + 0.15 * ps(p, 'Técnico')) : 14) * dt);
+    p.facing = rodarPara(p.facing, p.mira, (ball.owner === p ? 6.5 * (0.75 + atr(p, 'dri') / 100 * 0.35) * (1 + 0.15 * ps(p, 'Técnico')) : 9.5) * dt);
   }
   // Corre para onde está virado; ao travar e arrancar há um bocadinho de inércia
   const wantVx = len ? Math.cos(p.facing) * speed : 0;
