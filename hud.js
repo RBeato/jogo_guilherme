@@ -40,11 +40,11 @@ const Hud = (() => {
     const losango = plus
       ? (raio) => {
         ctx.beginPath();
-        ctx.moveTo(cx - raio * 0.56, cy - raio * 0.78);
-        ctx.lineTo(cx + raio * 0.56, cy - raio * 0.78);
-        ctx.lineTo(cx + raio * 1.0, cy - raio * 0.14);
-        ctx.lineTo(cx, cy + raio * 0.92);
-        ctx.lineTo(cx - raio * 1.0, cy - raio * 0.14);
+        ctx.moveTo(cx - raio * 0.64, cy - raio * 0.72);
+        ctx.lineTo(cx + raio * 0.64, cy - raio * 0.72);
+        ctx.lineTo(cx + raio * 1.0, cy - raio * 0.22);
+        ctx.lineTo(cx, cy + raio * 0.95);
+        ctx.lineTo(cx - raio * 1.0, cy - raio * 0.22);
         ctx.closePath();
       }
       : (raio) => {
@@ -66,6 +66,14 @@ const Hud = (() => {
     ctx.fillStyle = fundo;
     ctx.fill();
     ctx.restore();
+    if (plus) {
+      // ouro escovado: um brilho claro no meio, como metal polido à luz
+      ctx.save(); losango(r); ctx.clip();
+      const luz = ctx.createRadialGradient(cx + r * 0.15, cy - r * 0.2, r * 0.05, cx, cy, r * 1.1);
+      luz.addColorStop(0, 'rgba(255,250,215,0.75)'); luz.addColorStop(0.45, 'rgba(255,240,180,0.18)'); luz.addColorStop(1, 'rgba(120,80,0,0.25)');
+      ctx.fillStyle = luz; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+    }
     // Borda: escura por fora e um fio claro por dentro (como metal com relevo)
     losango(r);
     ctx.strokeStyle = plus ? '#7a5a0c' : '#8a8a8a';
@@ -77,7 +85,7 @@ const Hud = (() => {
     ctx.stroke();
 
     // Desenho de dentro
-    const k = r / 20 * (plus ? 0.72 : 0.62);
+    const k = r / 20 * (plus ? 0.84 : 0.66);
     ctx.save();
     losango(r * 0.98);
     ctx.clip();               // o desenho nunca sai da forma
@@ -201,37 +209,45 @@ const Hud = (() => {
     };
     switch (nome) {
       // ----- Remate -----
-      case 'Remate Colocado':   // Finesse Shot: bola com um remoinho à volta (efeito)
-        bola(0, 0, 6.5); L(2.6);
-        ctx.beginPath(); ctx.arc(0, 0, 10.5, Math.PI * 0.15, Math.PI * 1.25); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-9.4, -6.8); ctx.lineTo(-6.5, -12); ctx.lineTo(-4.2, -6.6); ctx.closePath(); ctx.fill();
+      case 'Remate Colocado':   // Finesse Shot (FC: bola com efeito a entrar no canto da baliza)
+        L(3); ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(10, -12); ctx.lineTo(10, 12); ctx.stroke();
+        bola(-1, 2, 7);
+        L(2.4); ctx.beginPath(); ctx.arc(-1, 2, 10.5, Math.PI * 0.55, Math.PI * 1.05); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-12, -3); ctx.lineTo(-6, -8); ctx.stroke();
         break;
-      case 'Remate Potente':    // Power Shot: bola com rasto curvo de velocidade
+      case 'Remate Potente':    // Power Shot: bola rápida com rasto curvo e riscas
         bola(5, 1, 7.5);
-        L(2.6);
-        for (const [r0, a0, a1] of [[11, 2.3, 3.6], [15, 2.4, 3.4], [7.5, 2.6, 3.4]]) { ctx.beginPath(); ctx.arc(5, 1, r0, a0, a1); ctx.stroke(); }
+        L(3.2); ctx.beginPath(); ctx.arc(5, 1, 11, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
+        for (const [y0, l] of [[-5, 9], [0, 12], [5, 9]]) { ctx.beginPath(); ctx.moveTo(-6 - l * 0.4, y0); ctx.lineTo(-6 - l, y0 + 0.01); L(2.4); ctx.stroke(); }
         break;
       case 'Remate Rasteiro':   // Low Driven Shot: jogador a rematar a bola rasteira
         jogador(-3, 6, 1, 0.3, 1.2, -1.0, 1.4, -0.4); bola(9, 9, 4); velocidade(15, 9, 2, -3);
         L(1.8); ctx.beginPath(); ctx.moveTo(-14, 13.5); ctx.lineTo(14, 13.5); ctx.stroke();
         break;
-      case 'Chapéu':            // Chip Shot: bola a cair por cima
-        bola(4, -3, 6); L(2.6); ctx.beginPath(); ctx.moveTo(-12, 10); ctx.quadraticCurveTo(-10, -12, -2, -10); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(4, 6); ctx.lineTo(4, 11); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(8, 10); ctx.lineTo(4, 14); ctx.closePath(); ctx.fill();
+      case 'Chapéu': {          // Chip Shot (FC: mão, bola e rasto por cima)
+        ctx.save(); ctx.translate(-6, 3);
+        ctx.beginPath(); ctx.moveTo(-4, 9); ctx.lineTo(-5.5, 1);
+        for (const [dx, dy] of [[-6, -6], [-3, -9], [0.2, -9], [3.2, -7]]) { ctx.lineTo(dx, dy); ctx.lineTo(dx + 2.4, dy); ctx.lineTo(dx + 2.4, -1); }
+        ctx.lineTo(6.5, -1); ctx.lineTo(9, -4); ctx.lineTo(10, -2); ctx.lineTo(5, 6); ctx.lineTo(4, 9); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        bola(7, 1, 6.5);
+        L(2.4); ctx.beginPath(); ctx.arc(2, 2, 13, Math.PI * 1.15, Math.PI * 1.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(2, 2, 10, Math.PI * 1.2, Math.PI * 1.45); ctx.stroke();
         break;
-      case 'Bola Parada':       // Dead Ball: bola a curvar à volta da barreira
-        bola(-4, 4, 6); L(2.6); ctx.beginPath(); ctx.arc(-4, 4, 10, Math.PI * 0.75, Math.PI * 1.45); ctx.stroke();
-        ctx.fillRect(8, -11, 3.6, 22);
+      }
+      case 'Bola Parada':       // Dead Ball: bola parada na marca, com a baliza por cima
+        L(3); ctx.beginPath(); ctx.moveTo(-11, -6); ctx.lineTo(-11, -12); ctx.lineTo(11, -12); ctx.lineTo(11, -6); ctx.stroke();
+        bola(0, 1, 6.8);
+        L(2.4); ctx.beginPath(); ctx.ellipse(0, 9.5, 9, 2.8, 0, 0, Math.PI); ctx.stroke();
         break;
       case 'Trivela':           // Trivela: bota a bater com a parte de fora, bola em curva
-        bota(-5, 6, 0.9, 0.3); bola(5, 4, 3.6); seta([7, 0, 14, -8, 4, -12]); break;
+        bota(-5, 6, 0.95, 0.3); bola(6, 4, 4.4); seta([8, -1, 14, -9, 4, -12]); break;
       case 'Acrobático':        // Acrobatic: pontapé de bicicleta
         jogador(-1, 2, 1, Math.PI * 0.85, 1.4, -1.4, 0.9, -0.2); bola(9, -9, 3.6); break;
-      case 'Cabeceamento Potente':   // Power Header
-        cabecaPerfil(-6, -1); bola(7, -4, 4.2); velocidade(1, -4, 3, 0.1); seta([11, -4, 15, -4]); break;
-      case 'Cabeceamento Preciso':   // Precision Header: jogador a cabecear a bola
-        jogador(-2, 9, 1, 0.25, 2.4, -2.4, 0.3, -0.3); bola(7, -10, 4.2);
+      case 'Cabeceamento Potente':   // Power Header: cabeça a bater na bola com força
+        cabecaPerfil(-6, -1); bola(7, -4, 5); velocidade(1, -4, 3, 0.1); seta([12, -4, 15, -4]); break;
+      case 'Cabeceamento Preciso':   // Precision Header (FC: jogador a correr com a bola à altura da cabeça)
+        jogador(-3, 6, 1.05, 0.45, 1.7, -1.3, 1.25, -0.9); bola(8, -9, 4.4);
         break;
       case 'Gamechanger':       // Gamechanger: bola com um floreado e estrelinhas
         bola(3, 3, 6.5); L(2.6); ctx.beginPath(); ctx.moveTo(-12, 10); ctx.bezierCurveTo(-14, -2, -4, -12, 6, -9); ctx.stroke();
@@ -245,26 +261,27 @@ const Hud = (() => {
         ctx.save(); ctx.fillStyle = escuro; ctx.beginPath(); ctx.arc(0, -6.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         L(2.4); ctx.beginPath(); ctx.ellipse(0, 8, 11, 3.5, 0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
         break;
-      case 'Passe Tenso':       // Pinged Pass: seta grossa com riscas de velocidade
-        ctx.moveTo(-2, -6); ctx.lineTo(5, -6); ctx.lineTo(5, -11); ctx.lineTo(14, 0); ctx.lineTo(5, 11); ctx.lineTo(5, 6);
-        ctx.lineTo(-2, 6); ctx.closePath(); ctx.fill();
-        for (const [x, w] of [[-7, 3], [-12, 2.4]]) { ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x + w, -6); ctx.lineTo(x + w, 6); ctx.lineTo(x, 6); ctx.fill(); }
+      case 'Passe Tenso':       // Pinged Pass: seta com riscas de velocidade a apontar
+        ctx.moveTo(2, -9); ctx.lineTo(14, 0); ctx.lineTo(2, 9); ctx.lineTo(4.5, 3); ctx.lineTo(-2, 3); ctx.lineTo(-2, -3); ctx.lineTo(4.5, -3); ctx.closePath(); ctx.fill();
+        for (const [y0, x0] of [[-6, -14], [0, -15], [6, -14]]) {
+          ctx.beginPath(); ctx.moveTo(x0, y0 - 0.6); ctx.lineTo(-3, y0 * 0.45 - 1.6); ctx.lineTo(-3, y0 * 0.45 + 1.6); ctx.lineTo(x0, y0 + 0.6); ctx.closePath(); ctx.fill();
+        }
         break;
       case 'Passe Longo':       // Long Ball Pass: seta curva grande
         L(4.2); ctx.beginPath(); ctx.moveTo(-12, 9); ctx.quadraticCurveTo(-10, -11, 6, -6); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(13, -2); ctx.lineTo(3, -13); ctx.lineTo(1, 2); ctx.closePath(); ctx.fill();
         break;
-      case 'Tiki-Taka': {       // Tiki Taka: triângulo de setas (passes curtos à volta)
-        L(3.2);
-        const P = [[0, -12], [12, 9], [-12, 9]];
+      case 'Tiki-Taka': {       // Tiki Taka: triângulo virado para baixo feito de três setas grossas
+        L(4.2);
+        const P = [[-12, -9], [12, -9], [0, 12]];
         for (let i = 0; i < 3; i++) {
           const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % 3];
-          const ax = x0 + (x1 - x0) * 0.18, ay = y0 + (y1 - y0) * 0.18, bx = x0 + (x1 - x0) * 0.78, by = y0 + (y1 - y0) * 0.78;
+          const ax = x0 + (x1 - x0) * 0.12, ay = y0 + (y1 - y0) * 0.12, bx = x0 + (x1 - x0) * 0.7, by = y0 + (y1 - y0) * 0.7;
           ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
           const a = Math.atan2(y1 - y0, x1 - x0);
-          ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * 4, by + Math.sin(a) * 4);
-          ctx.lineTo(bx + Math.cos(a + 2.2) * 4.5, by + Math.sin(a + 2.2) * 4.5);
-          ctx.lineTo(bx + Math.cos(a - 2.2) * 4.5, by + Math.sin(a - 2.2) * 4.5); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * 6, by + Math.sin(a) * 6);
+          ctx.lineTo(bx + Math.cos(a + 2.1) * 5, by + Math.sin(a + 2.1) * 5);
+          ctx.lineTo(bx + Math.cos(a - 2.1) * 5, by + Math.sin(a - 2.1) * 5); ctx.closePath(); ctx.fill();
         }
         break;
       }
@@ -285,9 +302,9 @@ const Hud = (() => {
         }
         seta([-12, -8, -6, -12]); break;
       case 'Intercetor':        // Intercept: anzol (apanha os passes)
-        L(3.4); ctx.beginPath(); ctx.moveTo(4, -13); ctx.lineTo(4, 4); ctx.arc(-2, 4, 6, 0, Math.PI); ctx.stroke();
+        L(3.6); ctx.beginPath(); ctx.moveTo(4, -13); ctx.lineTo(4, 4); ctx.arc(-2, 4, 6, 0, Math.PI); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-11, -1); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.arc(4, -13, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(4, -13, 2.4, 0, Math.PI * 2); ctx.fill();
         break;
       case 'Bloqueio':          // Block: barreira de estrada às riscas
         ctx.fillRect(-12, -6, 24, 8);
@@ -354,7 +371,6 @@ const Hud = (() => {
         for (const sx of [-1, 1]) for (const dy of [-0.6, 0.8]) { ctx.moveTo(sx * 3.5, 6 + dy); ctx.lineTo(sx * 9, 5.2 + dy * 2); }
         ctx.stroke();
         ctx.restore();
-        bola(10, 10.5, 3.2);
         break;
       }
       case 'Carrinho':          // Slide Tackle: jogador a deslizar
@@ -387,15 +403,15 @@ const Hud = (() => {
           ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? sr * 0.35 : sr; ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
         }
         break;
-      case 'Rápido':            // Rapid: jogador a correr com a bola
-        jogador(-1, 4, 1, 0.45, 1.3, -1.0, 1.1, -0.8); bola(9, 9, 3.6); velocidade(-8, -4, 3, 5);
+      case 'Rápido':            // Rapid: jogador a correr com a bola nos pés
+        jogador(-3, 5, 1.05, 0.5, 1.5, -1.2, 1.35, -0.85); bola(9, 9, 4.2);
         break;
-      case 'Arranque Rápido':   // Quick Step: foguetão
-        ctx.moveTo(0, -14); ctx.bezierCurveTo(6, -9, 6, 0, 5, 6); ctx.lineTo(-5, 6); ctx.bezierCurveTo(-6, 0, -6, -9, 0, -14); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-10, 7); ctx.lineTo(-5, 6); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(10, 7); ctx.lineTo(5, 6); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-3, 7.5); ctx.lineTo(3, 7.5); ctx.lineTo(0, 13); ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.fillStyle = escuro; ctx.beginPath(); ctx.arc(0, -5, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      case 'Arranque Rápido':   // Quick Step: foguetão (como no FC)
+        ctx.moveTo(0, -15); ctx.bezierCurveTo(5.5, -10, 5.5, -1, 4.5, 6); ctx.lineTo(-4.5, 6); ctx.bezierCurveTo(-5.5, -1, -5.5, -10, 0, -15); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-4.5, -1); ctx.lineTo(-9, 5); ctx.lineTo(-9, 9); ctx.lineTo(-4.5, 6); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(4.5, -1); ctx.lineTo(9, 5); ctx.lineTo(9, 9); ctx.lineTo(4.5, 6); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-3.5, 8); ctx.lineTo(0, 11); ctx.lineTo(3.5, 8); ctx.lineTo(3.5, 10.5); ctx.lineTo(0, 14); ctx.lineTo(-3.5, 10.5); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.strokeStyle = escuro; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 4); ctx.moveTo(-2.6, -2); ctx.lineTo(-2.6, 4); ctx.moveTo(2.6, -2); ctx.lineTo(2.6, 4); ctx.stroke(); ctx.restore();
         break;
       case 'Primeiro Toque':    // First Touch: íman (a bola cola ao pé)
         L(5.5); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.arc(0, -2, 8, Math.PI, 0, true); ctx.stroke();
@@ -430,8 +446,8 @@ const Hud = (() => {
       case 'Intimidador':       // Enforcer: escudo com a bola
         ctx.moveTo(0, -13); ctx.lineTo(11, -9); ctx.lineTo(10, 3); ctx.quadraticCurveTo(7, 10, 0, 13);
         ctx.quadraticCurveTo(-7, 10, -10, 3); ctx.lineTo(-11, -9); ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.fillStyle = escuro; ctx.beginPath(); ctx.arc(0, -1, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        bola(0, -1, 4.2);
+        ctx.save(); ctx.fillStyle = escuro; ctx.beginPath(); ctx.arc(0, -1, 5.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        bola(0, -1, 4.6);
         break;
       case 'Incansável':        // Relentless: bateria com um raio
         L(2.8); ctx.strokeRect(-12, -7, 22, 14); ctx.fillRect(10.5, -3, 3, 6);
@@ -440,17 +456,8 @@ const Hud = (() => {
       case 'Lançamento Longo':  // Long Throw: jogador com a bola por cima da cabeça
         jogador(0, 9, 1, 0, 2.8, -2.8, 0.3, -0.3); bola(0, -12, 3.4);
         break;
-      case 'Reflexos': {        // Quick Reflexes: mão aberta a parar a bola
-        ctx.save(); ctx.translate(-5, 2);
-        ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(-6, 0);
-        const dedos = [[-6, -9], [-2.5, -11.5], [1, -11], [4.5, -8.5]];
-        for (const [dx, dy] of dedos) { ctx.lineTo(dx, dy); ctx.lineTo(dx + 2.6, dy); }
-        ctx.lineTo(7, -2); ctx.lineTo(10, -5); ctx.lineTo(11, -3); ctx.lineTo(6, 5); ctx.lineTo(5, 10); ctx.closePath(); ctx.fill();
-        ctx.restore();
-        velocidade(1, -10, 3, 5);
-        bola(8, -2, 5.5);
-        break;
-      }
+      case 'Reflexos':          // Quick Reflexes: luva rápida à frente da bola
+        luva(-4, 2, 1.1); bola(8, -6, 5); velocidade(14, -6, 2, -3); break;
       case 'Alcance':           // Far Reach: braço esticado com a luva até à bola
         L(4); ctx.beginPath(); ctx.moveTo(-12, 11); ctx.lineTo(3, -4); ctx.stroke();
         luva(5, -6, 0.75, 0.8); bola(11, -11, 3);
@@ -458,9 +465,11 @@ const Hud = (() => {
       case 'Corta Cruzamentos': // Cross Claimer: duas mãos no ar a agarrar a bola
         bola(0, -6, 5.5); luva(-7, 7, 0.75, -0.35); luva(7, 7, 0.75, 0.35);
         break;
-      case 'Sai aos Pés':       // 1v1 Close Down: guarda-redes a sair a correr
-        L(2.4); ctx.beginPath(); ctx.moveTo(-13, -10); ctx.lineTo(-13, 12); ctx.moveTo(-13, -10); ctx.lineTo(-6, -13); ctx.lineTo(-6, 9); ctx.stroke();
-        jogador(3, 6, 1, 0.5, 1.4, -0.9, 1.0, -0.7); velocidade(-3, -3, 2, 3);
+      case 'Sai aos Pés':       // 1v1 Close Down: guarda-redes a sair de dentro da baliza (triângulo)
+        ctx.moveTo(-3, -14); ctx.lineTo(-3, 13); ctx.lineTo(-14, 13); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.strokeStyle = escuro; ctx.lineWidth = 0.9; ctx.beginPath();
+        for (let k = -10; k < 12; k += 3.5) { ctx.moveTo(-4, k); ctx.lineTo(-4 - (k + 14) * 0.4, k); } ctx.stroke(); ctx.restore();
+        jogador(6, 6, 1, 0.45, 1.5, -1.1, 1.2, -0.8);
         break;
       case 'Lançamento Longo GR':   // Far Throw: guarda-redes a lançar a bola com o braço
         jogador(-3, 9, 1, -0.2, 2.6, -0.6, 0.35, -0.35); bola(6, -11, 3.6); seta([9, -7, 14, -2]);
@@ -468,10 +477,12 @@ const Hud = (() => {
       case 'Jogo de Pés':       // Footwork: bota a chutar a bola
         bota(-3, 3, 1.2, -0.35); bola(9, 6, 4.4);
         break;
-      case 'Defletor':          // Deflector: mão curva a desviar a bola
-        ctx.moveTo(4, -12); ctx.bezierCurveTo(-14, -12, -14, 12, 4, 12); ctx.lineTo(4, 6);
-        ctx.bezierCurveTo(-6, 6, -6, -6, 4, -6); ctx.closePath(); ctx.fill();
-        bola(8, 0, 4); seta([10, -6, 14, -12]);
+      case 'Defletor':          // Deflector (FC: escudo com uma seta a desviar)
+        L(3.4); ctx.beginPath(); ctx.moveTo(-11, -11); ctx.lineTo(4, -13); ctx.lineTo(6, -6);
+        ctx.moveTo(-11, -11); ctx.lineTo(-11, 1); ctx.quadraticCurveTo(-9, 9, -2, 13); ctx.quadraticCurveTo(3, 10, 5, 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-6, -7); ctx.lineTo(-6, 0); ctx.quadraticCurveTo(-5, 6, -2, 8); ctx.lineTo(-2, -7); ctx.closePath(); ctx.fill();
+        L(3.2); ctx.beginPath(); ctx.moveTo(-1, -5); ctx.lineTo(9, 3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, 7); ctx.lineTo(5, 6); ctx.lineTo(11, -1); ctx.closePath(); ctx.fill();
         break;
       default:
         bola(0, 0, 7);
