@@ -370,7 +370,7 @@ const PLAYSTYLES_FC = {
   'Reflexos': { en: 'Quick Reflexes', grupo: 'Guarda-redes', faz: 'Defende mais e mergulha mais depressa' },
   'Alcance': { en: 'Far Reach', grupo: 'Guarda-redes', faz: 'Mergulha mais longe' },
   'Corta Cruzamentos': { en: 'Cross Claimer', grupo: 'Guarda-redes', faz: 'Agarra os cruzamentos' },
-  'Sai aos Pés': { en: 'Rush Out', grupo: 'Guarda-redes', faz: 'Sai da baliza para apanhar a bola' },
+  'Sai aos Pés': { en: '1v1 Close Down', grupo: 'Guarda-redes', faz: 'Sai da baliza para apanhar a bola' },
   'Lançamento Longo GR': { en: 'Far Throw', grupo: 'Guarda-redes', faz: 'Repõe a bola mais longe' },
   'Jogo de Pés': { en: 'Footwork', grupo: 'Guarda-redes', faz: 'Defende melhor os remates rasteiros' },
   'Defletor': { en: 'Deflector', grupo: 'Guarda-redes', faz: 'Desvia as bolas para longe da área' },
