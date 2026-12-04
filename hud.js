@@ -402,10 +402,21 @@ const Hud = (() => {
         ctx.beginPath(); ctx.moveTo(-7, 1); ctx.quadraticCurveTo(0, -7, 7, 1); ctx.quadraticCurveTo(0, 9, -7, 1); ctx.fill();
         ctx.save(); ctx.fillStyle = escuro; ctx.beginPath(); ctx.arc(0, 1, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         break;
-      case 'Muralha':           // Bruiser: braço musculado (💪)
-        L(6.5); ctx.beginPath(); ctx.moveTo(-13, 8); ctx.lineTo(2, 8); ctx.lineTo(5, -5); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(-4, 3.5, 7, 5, -0.15, 0, Math.PI * 2); ctx.fill();          // músculo
-        ctx.beginPath(); ctx.arc(5.5, -8.5, 4.6, 0, Math.PI * 2); ctx.fill();                   // punho
+      case 'Muralha':           // Bruiser: braço musculado com o punho fechado (dedos marcados)
+        ctx.moveTo(-14, 13); ctx.lineTo(-14, 5);
+        ctx.quadraticCurveTo(-11, -6, -1, -2);              // músculo (bíceps)
+        ctx.lineTo(1, -6);                                   // antebraço a subir
+        ctx.lineTo(1, -10); ctx.quadraticCurveTo(1, -15, 5.5, -15); ctx.quadraticCurveTo(11, -15, 11, -10);   // punho
+        ctx.lineTo(10.5, -5); ctx.quadraticCurveTo(10, -3, 8, -3);
+        ctx.lineTo(7, 4); ctx.quadraticCurveTo(4, 13, -5, 13); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.strokeStyle = escuro; ctx.lineCap = 'round';
+        ctx.lineWidth = 1.1; ctx.beginPath();
+        for (const y of [-12.2, -9.6, -7]) { ctx.moveTo(5, y); ctx.lineTo(10.2, y); }      // dedos
+        ctx.moveTo(4.5, -12.5); ctx.quadraticCurveTo(2.5, -9.5, 4.5, -6.2);              // polegar
+        ctx.stroke();
+        ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-9.5, 3); ctx.quadraticCurveTo(-5, -2, 0, 2); ctx.stroke();   // risca do músculo
+        ctx.beginPath(); ctx.moveTo(-3, 6); ctx.quadraticCurveTo(0, 7, 2, 4); ctx.stroke();                           // cotovelo
+        ctx.restore();
         break;
       case 'Técnico':           // Technical: caminho em ziguezague com estrelinhas (drible)
         L(3); ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(-3, 0); ctx.lineTo(3, 6); ctx.lineTo(12, -6); ctx.stroke();
@@ -416,12 +427,11 @@ const Hud = (() => {
         break;
       case 'Rápido':            // Rapid: jogador a correr com a bola à frente
         corredor(-3, 2, 1.05, 0.15); bola(10, 5, 4.2); velocidade(4.5, 5, 2, 3); break;
-      case 'Arranque Rápido':   // Quick Step: foguetão (como no FC)
+      case 'Arranque Rápido':   // Quick Step: foguetão simples (sem riscas dentro)
         ctx.moveTo(0, -15); ctx.bezierCurveTo(5.5, -10, 5.5, -1, 4.5, 6); ctx.lineTo(-4.5, 6); ctx.bezierCurveTo(-5.5, -1, -5.5, -10, 0, -15); ctx.fill();
         ctx.beginPath(); ctx.moveTo(-4.5, -1); ctx.lineTo(-9, 5); ctx.lineTo(-9, 9); ctx.lineTo(-4.5, 6); ctx.fill();
         ctx.beginPath(); ctx.moveTo(4.5, -1); ctx.lineTo(9, 5); ctx.lineTo(9, 9); ctx.lineTo(4.5, 6); ctx.fill();
         ctx.beginPath(); ctx.moveTo(-3.5, 8); ctx.lineTo(0, 11); ctx.lineTo(3.5, 8); ctx.lineTo(3.5, 10.5); ctx.lineTo(0, 14); ctx.lineTo(-3.5, 10.5); ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.strokeStyle = escuro; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 4); ctx.moveTo(-2.6, -2); ctx.lineTo(-2.6, 4); ctx.moveTo(2.6, -2); ctx.lineTo(2.6, 4); ctx.stroke(); ctx.restore();
         break;
       case 'Primeiro Toque':    // First Touch: íman (a bola cola ao pé)
         L(5.5); ctx.lineCap = 'butt'; ctx.beginPath(); ctx.arc(0, -2, 8, Math.PI, 0, true); ctx.stroke();
