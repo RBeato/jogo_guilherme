@@ -149,6 +149,15 @@ São inspirados nos verdadeiros (cores das cadeiras, telhado, dia/noite), não s
   depois do Brasil). As vozes vêm do computador: se só houver voz de mulher, usa essa com o tom
   mais grave e o menu avisa. Fala mais depressa e com frases mais entusiasmadas.
 
+## 4c. PlayStyles como no FC 26
+
+- Cada jogador que existe no FC 26 tem os **PlayStyles verdadeiros** (e o PlayStyle+ verdadeiro), tirados dos
+  dados oficiais de classificações da EA com `ferramentas/playstyles_ea.py` (bloco `PS_FC26` no `equipas.js`).
+  As lendas, os inventados e quem não está nesses dados ficam com os PlayStyles escolhidos por nós.
+- Quando um PlayStyle entra em ação, o jogador faz o movimento dele (bicicleta, cabeceamento alto, calcanhar…)
+  e os remates especiais deixam rasto (fogo no Power Shot, branco nos remates em curva).
+- No menu, cada equipa mostra as suas estrelas (1 a 5), pela média dos 11 jogadores na escala do FC.
+
 ## 5. Regras
 
 - O jogo dura **no máximo 2 minutos** (o relógio fica vermelho nos últimos 10 segundos).

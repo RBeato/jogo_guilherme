@@ -710,9 +710,12 @@ const Hud = (() => {
     iconePS(lista[0].nome, ix, y + 26 * s, 15 * s, lista[0].plus);
     texto(nomeFC(lista[0].nome), ix, y + 56 * s, 9, '#f4c542', 'center', '800', 70 * s);
     texto(lista[0].plus ? 'PLAYSTYLE+' : 'PLAYSTYLE', ix, y + 66 * s, 7, '#c9a227', 'center', '800');
-    lista.slice(1, 5).forEach((e, i) => {
-      const cx = x + w - 66 * s + (i % 2) * 26 * s, cy = y + 20 * s + Math.floor(i / 2) * 28 * s;
-      iconePS(e.nome, cx, cy, 10 * s, e.plus);
+    // Os outros PlayStyles: até 4 em duas colunas; com mais (no FC 26 há jogadores com 7), três colunas mais pequenas
+    const outros = lista.slice(1, 7);
+    const col = outros.length > 4 ? 3 : 2, raio = (outros.length > 4 ? 8 : 10) * s, passo = (outros.length > 4 ? 19 : 26) * s;
+    outros.forEach((e, i) => {
+      const cx = x + w - (outros.length > 4 ? 70 : 66) * s + (i % col) * passo, cy = y + 20 * s + Math.floor(i / col) * 28 * s;
+      iconePS(e.nome, cx, cy, raio, e.plus);
     });
   }
 
@@ -941,7 +944,7 @@ const Hud = (() => {
       EQUIPAS[t].plantel.forEach((j, i) => {
         const p = { ...j, team: t, chamado: j.chamado || j.nome.split(' ').slice(-1)[0] };
         cartaFC(x0 + i * 72 * s, y + 236 * s, 64 * s, 86 * s, p);
-        iconePS(j.ps, x0 + i * 72 * s + 50 * s, y + 236 * s + 52 * s, 9 * s);
+        iconePS(j.ps, x0 + i * 72 * s + 50 * s, y + 236 * s + 52 * s, 9 * s, j.pss ? j.pss[0].plus : true);
       });
     }
     // Modo de jogo (teclas 1 e 2) e número de jogadores (teclas 3 e 4)
