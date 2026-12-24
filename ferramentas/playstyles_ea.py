@@ -30,9 +30,10 @@ POR_NOME_EA = {'Vinícius Júniori': 'Vini Jr.', 'Gabriel Magalhãesi': 'Gabriel
 SEM_LIGAR = {'Daniloi', 'Paolo Maldinii', 'Thierry Henryi'}
 
 res = {}
+dados = {}
 for j in N['jogadores']:
     nome = j['nome']
-    if nome in res or nome in SEM_LIGAR: continue
+    if nome in dados or nome in SEM_LIGAR: continue
     ach = None
     if nome in POR_NOME_EA:
         l = [x for x in ea if x.get('commonName') == POR_NOME_EA[nome]]
@@ -53,6 +54,12 @@ for j in N['jogadores']:
         # se a classificação for muito diferente da nossa, é provavelmente outro jogador com o mesmo apelido
         if ach and abs(ach['overallRating'] - j['ovr']) >= 5 and norm(ach['firstName'] + ' ' + ach['lastName']) != norm(nome)[:-1]:
             ach = None
+    if ach and nome not in dados:
+        st = {k: v['value'] for k, v in ach['stats'].items()}
+        if ach['position']['shortLabel'] == 'GK':
+            dados[nome] = [ach['overallRating'], st['gkReflexes']]
+        else:
+            dados[nome] = [ach['overallRating'], st['pac'], st['sho'], st['pas'], st['dri'], st['def'], st['phy']]
     if ach and ach['playerAbilities']:
         lista = []
         for a in ach['playerAbilities']:
@@ -68,4 +75,11 @@ print('const PS_FC26 = {')
 for k, v in res.items():
     print(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},")
 print('};')
-print(f'// {len(res)} jogadores', file=sys.stderr)
+print()
+print('// Classificação e atributos de cada jogador no FC 26 (mesma fonte):')
+print('//   jogador de campo: [geral, ritmo, remate, passe, drible, defesa, físico]   guarda-redes: [geral, reflexos]')
+print('const DADOS_FC26 = {')
+for k, v in dados.items():
+    print(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v)},")
+print('};')
+print(f'// {len(res)} jogadores com PlayStyles, {len(dados)} com classificação', file=sys.stderr)

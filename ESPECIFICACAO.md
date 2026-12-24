@@ -151,7 +151,7 @@ São inspirados nos verdadeiros (cores das cadeiras, telhado, dia/noite), não s
 
 ## 4c. PlayStyles como no FC 26
 
-- Cada jogador que existe no FC 26 tem os **PlayStyles verdadeiros** (e o PlayStyle+ verdadeiro), tirados dos
+- Cada jogador que existe no FC 26 tem os **PlayStyles, a classificação e os atributos verdadeiros**, tirados dos
   dados oficiais de classificações da EA com `ferramentas/playstyles_ea.py` (bloco `PS_FC26` no `equipas.js`).
   As lendas, os inventados e quem não está nesses dados ficam com os PlayStyles escolhidos por nós.
 - Quando um PlayStyle entra em ação, o jogador faz o movimento dele (bicicleta, cabeceamento alto, calcanhar…)
