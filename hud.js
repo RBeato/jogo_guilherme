@@ -882,6 +882,7 @@ const Hud = (() => {
     ctx.fillText(`${etiqueta(t)} · ${eq.nome}`, x + 42 * s, y + 36 * s, w - 150 * s);
     texto(t === 0 ? '▲ W  ▼ S' : '▲ ↑  ▼ ↓', x + w - 18 * s, y + 30 * s, 12, '#ffd60a', 'right', '900');
     texto(eq.alternativo ? `${eq.grupo} · equip. alternativo` : eq.grupo, x + w - 18 * s, y + 44 * s, 9, '#9aa6bf', 'right', '600');
+    estrelas(x + 48 * s, y + 49 * s, 5.5 * s, estrelasEquipa(eq));
     if (eCPU(t)) {
       // Contra o computador: este lado não tem teclas, mostra o nível
       const nv = NIVEIS[nivel];
@@ -987,6 +988,29 @@ const Hud = (() => {
     texto('🎮', canvas.width / 2 - w / 2 + 18 * s, canvas.height - 105 * s, 15, '#fff', 'center', '800');
     texto(a.texto, canvas.width / 2 + 8 * s, canvas.height - 105 * s, 15, '#ffd60a', 'center', '800');
     ctx.restore();
+  }
+
+  // Estrelas da equipa (1 a 5, com meias estrelas): douradas as que tem, cinzentas as que faltam
+  function estrelas(x, y, r, n) {
+    const forma = (cx) => {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+        ctx.lineTo(cx + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      ctx.closePath();
+    };
+    for (let i = 0; i < 5; i++) {
+      const cx = x + i * r * 2.3;
+      forma(cx); ctx.fillStyle = '#3a4258'; ctx.fill();
+      const parte = Math.max(0, Math.min(1, n - i));
+      if (parte > 0) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(cx - r, y - r, r * 2 * parte, r * 2); ctx.clip();
+        forma(cx); ctx.fillStyle = '#ffd60a'; ctx.fill();
+        ctx.restore();
+      }
+    }
   }
 
   // Cantos do ecrã um pouco mais escuros, como numa câmara de televisão

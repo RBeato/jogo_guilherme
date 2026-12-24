@@ -319,6 +319,14 @@ const EXTRA_11 = {
     x('Eusébioi', 13, 'ED', 91, 'n p curto 0', 'Remate Potente'), x('Thierry Henryi', 12, 'EE', 91, 'n p rapado 0', 'Remate Colocado')],
 };
 for (const eq of TODAS_EQUIPAS) eq.plantel11 = eq.plantel.concat(EXTRA_11[eq.nome] || []);
+// Estrelas de cada equipa (de 1 a 5, com meias estrelas), pela média dos 11 jogadores, na escala do FC:
+// 83 ou mais = 5 estrelas, e meia estrela a menos por cada 4 pontos abaixo disso
+function estrelasEquipa(eq) {
+  const lista = eq.plantel11 || eq.plantel;
+  const media = Math.round(lista.reduce((t, p) => t + p.ovr, 0) / lista.length);
+  return Math.max(1, Math.min(5, 5 - Math.ceil(Math.max(0, 83 - media) / 4) * 0.5));
+}
+
 // No Guilherme FC e no Gonçalo FC, todos menos o jogador de 99 são lendas com carta ICON
 for (const nome of ['GUILHERME FC', 'GONÇALO FC']) {
   const eq = TODAS_EQUIPAS.find(e => e.nome === nome);
